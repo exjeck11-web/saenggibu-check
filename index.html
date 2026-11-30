@@ -1449,6 +1449,15 @@
   return number + '번';
 }
 
+    function compareStudentNumbers(a, b) {
+      const first = studentNumberLabel(a);
+      const second = studentNumberLabel(b);
+      const firstIncomplete = first.endsWith('번');
+      const secondIncomplete = second.endsWith('번');
+      if (firstIncomplete !== secondIncomplete) return firstIncomplete ? 1 : -1;
+      return parseInt(first, 10) - parseInt(second, 10);
+    }
+
     function editStudentNumber() {
       const student = appState.students.find(s => s.id === appState.selectedStudentId);
       if (!student) return;
@@ -1462,6 +1471,7 @@
       }
       student.classInfo = match[1] + '학년 ' + Number(match[2]) + '반';
       student.number = Number(match[3]);
+      appState.students.sort(compareStudentNumbers);
       reAnalyzeAllStudents(false);
       renderWorkspaceAll();
     }
@@ -2020,6 +2030,7 @@
       };
       enrichStudentRecord(newStudent);
       appState.students.push(newStudent);
+      appState.students.sort(compareStudentNumbers);
       appState.selectedStudentId = newStudent.id;
       appState.selectedSubjectIdx = 'all';
       renderWorkspaceAll();
@@ -2386,6 +2397,11 @@
       return extractStudentsFromNeisRows(allRows);
     }
 
+    function latinStudentName(value) {
+      const name = value.normalize('NFC').trim().replace(/\s+/g, ' ');
+      return /^[\p{Script=Latin}][\p{Script=Latin}\p{M}]*(?:[ ’'-][\p{Script=Latin}][\p{Script=Latin}\p{M}]*)*$/u.test(name) ? name : '';
+    }
+
     function extractStudentsFromNeisRows(rows) {
       const result = [];
       const fallbackUnnamedParagraphs = [];
@@ -2608,14 +2624,15 @@
         if (activeHeaderCols && activeHeaderCols.nameCol !== undefined) {
           const explicitNameCell = cells.find(c => c.colIdx === activeHeaderCols.nameCol && !consumedColIndices.has(c.colIdx));
           if (explicitNameCell) {
+            const latinName = latinStudentName(explicitNameCell.text);
             const cleanCandidate = explicitNameCell.text.replace(/\s+/g, '');
             const strippedCandidate = cleanCandidate.replace(/\*/g, '');
             if (
-              /^[가-힣]{1}[가-힣*]{1,5}$/.test(cleanCandidate) &&
+              (latinName || /^[가-힣]{1}[가-힣*]{1,5}$/.test(cleanCandidate)) &&
               !bannedNameWords.has(strippedCandidate) &&
               !/(학년도|개인번호|과목코드|학적변동|특기사항|세부능력)/.test(strippedCandidate)
             ) {
-              detectedName = cleanCandidate;
+              detectedName = latinName || cleanCandidate;
               nameColIdx = explicitNameCell.colIdx;
             }
           }
@@ -2627,6 +2644,17 @@
             if (consumedColIndices.has(cellObj.colIdx)) continue;
             if (cellObj.colIdx >= maxNameColBound) continue;
             if (activeHeaderCols && (cellObj.colIdx === activeHeaderCols.subjectCol || cellObj.colIdx === activeHeaderCols.classCol)) continue;
+            if (activeHeaderCols?.nameCol === undefined && cellObj.colIdx !== activeHeaderCols?.textCol) {
+              const previous = cells.find(c => c.colIdx === cellObj.colIdx - 1);
+              if (previous && /^(?:\d{1,2}\s*[/\-]\s*)?\d{1,5}번?$/.test(previous.text)) {
+                const name = latinStudentName(cellObj.text);
+                if (name) {
+                  detectedName = name;
+                  nameColIdx = cellObj.colIdx;
+                  break;
+                }
+              }
+            }
             if (longestCellObj && cellObj.colIdx === longestCellObj.colIdx && longestCellObj.text.length > 8 && cells.length > 1) continue;
 
             const cleanNameCandidate = cellObj.text.replace(/\s+/g, '');
@@ -2948,8 +2976,6 @@
         appState.detectedSchoolName = detectedSchool;
       }
 
-      // Sort students by number in ascending order so 1번 ~ 끝번 are always in order
-      result.sort((a, b) => (a.number || 0) - (b.number || 0));
 
       // Finalize 창의적체험활동 formatted text if 창체 areas were detected
       if (hasChangcheAreasInFile || isChangcheCategoryKey(appState.categoryKey)) {
@@ -3004,13 +3030,12 @@
 
     function finishFileLoad(fileName, students, startTime) {
       appState.fileName = fileName;
-      appState.students = students;
+      appState.students = students.sort(compareStudentNumbers);
       appState.directEditMode = false;
       appState.selectedSubjectIdx = 'all';
       reAnalyzeAllStudents(true);
 
-      const firstIssue = appState.students.find(s => s.hasAnyIssue) || appState.students[0];
-      appState.selectedStudentId = firstIssue ? firstIssue.id : null;
+      appState.selectedStudentId = appState.students[0]?.id ?? null;
 
       const elapsedMs = Math.max(10, Math.round(performance.now() - startTime));
       const issueCount = appState.students.filter(s => s.hasAnyIssue).length;
