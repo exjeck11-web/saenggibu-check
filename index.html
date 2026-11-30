@@ -571,6 +571,7 @@
         <div class="flex items-center gap-2.5">
           <div class="flex items-center gap-1.5">
             <span id="activeStudentClassNo" class="px-2 py-0.5 rounded-md bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold">1번</span>
+            <button type="button" onclick="editStudentNumber()" class="text-xs underline text-emerald-700">학번 수정</button>
             <h2 id="activeStudentName" class="text-base font-extrabold text-slate-900 dark:text-white">학*생</h2>
           </div>
 
@@ -1448,6 +1449,23 @@
   return number + '번';
 }
 
+    function editStudentNumber() {
+      const student = appState.students.find(s => s.id === appState.selectedStudentId);
+      if (!student) return;
+      const current = studentNumberLabel(student);
+      const input = prompt('학번 다섯 자리를 입력하세요. 예: 10101', /^\d{5}$/.test(current) ? current : '');
+      if (input === null) return;
+      const match = input.trim().match(/^([1-3])(\d{2})(\d{2})$/);
+      if (!match || !Number(match[2]) || !Number(match[3])) {
+        showToast('학년, 반, 번호를 확인해 주세요.', 'warning');
+        return;
+      }
+      student.classInfo = match[1] + '학년 ' + Number(match[2]) + '반';
+      student.number = Number(match[3]);
+      reAnalyzeAllStudents(false);
+      renderWorkspaceAll();
+    }
+
     function maskStudentName(name) {
       if (!name) return '학*생';
       const clean = String(name).trim();
@@ -2225,7 +2243,7 @@
     }
 
     // Helper: Classify a row from NEIS Excel/PDF export so headers, footers, dates, user info, and school names are never mistaken for students
-    function classifyNeisRow(rawCells) {
+    function classifyNeisRow(rawCells, header = null) {
       const rawNonEmpty = rawCells
         .map((c, idx) => {
           const rawStr = String(c ?? '').replace(/\r\n/g, '\n');
@@ -2270,6 +2288,8 @@
       }).length >= 1;
 
       if (
+        (headerCellMatches.some(c => /^(성명|학생성명|이름)$/.test(c.text.replace(/\s/g,''))) &&
+         headerCellMatches.some(c => /^(번호|학번|반\/?번호)$/.test(c.text.replace(/\s/g,'')))) ||
         (headerCellMatches.length >= 1 && headerCellMatches.length === rawNonEmpty.length) ||
         (hasSystemHeaderKeywords && headerCellMatches.length >= 2)
       ) {
@@ -2283,6 +2303,7 @@
           else if (/^(과목코드|강좌코드)$/.test(ns)) headerCols.subjectCodeCol = c.colIdx;
           else if (/^(학적|학적변동|학적상태|학생상태|상태|재학여부)$/.test(ns)) headerCols.statusCol = c.colIdx;
           else if (/^(반|학반|학급|학급명|강의실|강의실명)$/.test(ns)) headerCols.classCol = c.colIdx;
+          else if (ns === '학기') headerCols.termCol = c.colIdx;
           else if (/^(학년)$/.test(ns)) headerCols.gradeCol = c.colIdx;
           else if (/^(과목|과목명|교과목|강좌명)$/.test(ns)) headerCols.subjectCol = c.colIdx;
           else if (/^(세부능력및특기사항|과목별세부능력및특기사항|개인별세부능력및특기사항|특기사항|행동특성및종합의견|내용|입력내용)$/.test(ns)) headerCols.textCol = c.colIdx;
@@ -2298,6 +2319,8 @@
       // Filter out cells that are metadata, titles, headers, dates, user names, or page numbers
       const cells = rawNonEmpty.filter(c => {
         if (/^(?:[가-힣]+\s+)?제?\s*\d{1,2}\s*학년\s*\d{1,2}\s*반$/.test(c.text)) return false;
+        if (/^\d{1,2}\s*\/\s*\d{1,2}$/.test(c.text) &&
+            (c.colIdx === header?.numCol || rawNonEmpty.some(other => /^[가-힣*]{2,5}$/.test(other.text)))) return true;
         return !isNeisMetadataOrHeaderCell(c.text);
       });
 
@@ -2424,7 +2447,12 @@
         const rawRow = rows[r];
         if (!Array.isArray(rawRow)) continue;
 
-        const classification = classifyNeisRow(rawRow);
+        const heading = rawRow.map(c => String(c ?? '').trim()).filter(Boolean);
+        if (heading.length === 1 && /^[1-3]\s*학년$/.test(heading[0])) {
+          currentClassInfo = heading[0];
+          continue;
+        }
+        const classification = classifyNeisRow(rawRow, activeHeaderCols);
         if (
           classification.type === 'empty' ||
           classification.type === 'metadata' ||
@@ -2640,7 +2668,7 @@
               // Support "1/2" (반/번호) or "1-2" or plain "2"
               const slashMatch = explicitNumCell.text.match(/^(\d{1,2})\s*[/\-]\s*(\d{1,3})$/);
               if (slashMatch) {
-                currentClassInfo = `${slashMatch[1]}반`;
+                currentClassInfo = [currentClassInfo.match(/[1-3]\s*학년/)?.[0], slashMatch[1] + '반'].filter(Boolean).join(' ');
                 detectedNum = parseInt(slashMatch[2], 10);
               } else {
                 const nm = explicitNumCell.text.match(/^(\d{1,5})\s*번?$/);
@@ -2648,11 +2676,12 @@
               }
             }
           }
-          if (detectedNum === null) {
+          if (detectedNum === null && activeHeaderCols?.numCol === undefined) {
             for (let i = leftCells.length - 1; i >= 0; i--) {
               if (
                 activeHeaderCols &&
-                (leftCells[i].colIdx === activeHeaderCols.classCol ||
+                (leftCells[i].colIdx === activeHeaderCols.termCol ||
+                  leftCells[i].colIdx === activeHeaderCols.classCol ||
                   leftCells[i].colIdx === activeHeaderCols.yearCol ||
                   leftCells[i].colIdx === activeHeaderCols.gradeCol ||
                   leftCells[i].colIdx === activeHeaderCols.studentIdCol)
@@ -2663,10 +2692,11 @@
               // Support "1/15" or "2-15" (반/번호 format in 교과교사용 성적일람표/세특 양식)
               const classNumMatch = cellTxt.match(/^(\d{1,2})\s*[/\-]\s*(\d{1,3})$/);
               if (classNumMatch) {
-                currentClassInfo = `${classNumMatch[1]}반`;
+                currentClassInfo = [currentClassInfo.match(/[1-3]\s*학년/)?.[0], classNumMatch[1] + '반'].filter(Boolean).join(' ');
                 detectedNum = parseInt(classNumMatch[2], 10);
                 break;
               }
+              if (/^[1-3]\d{4}$/.test(cellTxt)) { detectedNum = Number(cellTxt); break; }
               const numMatch = cellTxt.match(/^(\d{1,3})\s*번?$/);
               if (numMatch) {
                 const candidateNum = parseInt(numMatch[1], 10);
