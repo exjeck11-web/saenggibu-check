@@ -156,11 +156,19 @@
     .animate-spin-once {
       animation: spinOnce 0.5s ease-in-out;
     }
-    .upload-panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    .upload-panels > * { min-width: 0; }
-    @media (min-width: 800px) {
-      .upload-panels { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); }
-    }
+    #uploadView {align-items:flex-start}
+    #uploadView > div {width:100%;max-width:72rem;margin:auto;min-width:0}
+    .upload-panels {display:grid;width:100%;gap:16px;grid-template-columns:1fr}
+    .record-panel {min-width:0;border:1px solid #94bdb0;border-radius:16px;padding:18px;background:var(--panel-bg,#fff);word-break:keep-all}
+    .dark .record-panel {--panel-bg:#172521}
+    .record-panel h2 {font-size:17px;font-weight:750;margin:0 0 14px}
+    .record-choice {border-top:1px solid #b7cec5;padding:14px 0 2px}
+    .record-choice + .record-choice {margin-top:12px}
+    .record-choice h3 {font-size:15px;font-weight:700}
+    .record-choice p {font-size:13px;margin:5px 0 12px}
+    .record-choice button {padding:7px 11px;border:1px solid #a7bdb5;border-radius:8px;font-size:13px;cursor:pointer}
+    .record-choice button:first-of-type {background:#08795e;color:white;border-color:#08795e}
+    @media(min-width:800px) {.upload-panels {grid-template-columns:repeat(3,minmax(0,1fr))}}
   </style>
 </head>
 <body class="bg-eyecare-bg dark:bg-darkcare-bg text-slate-800 dark:text-slate-100 h-screen w-screen overflow-hidden flex flex-col transition-colors duration-200">
@@ -287,11 +295,9 @@
 
       <!-- Category Upload & Inspection Cards (교과 세특 세분화: 1) 교과 교사용 / 2) 담임 교사용 + 창체 + 행특) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="upload-panels">
 
         <!-- 1) 교과 세특 파일 업로드 / 점검 (교과 교사용 & 담임 교사용 세분화) -->
         <div class="lg:col-span-6 rounded-2xl border-2 border-emerald-200 dark:border-emerald-900/70 bg-eyecare-card dark:bg-darkcare-card p-5 flex flex-col justify-between shadow-xs">
-        <div class="rounded-2xl border-2 border-emerald-200 dark:border-emerald-900/70 bg-eyecare-card dark:bg-darkcare-card p-5 flex flex-col justify-between shadow-xs">
           <div>
             <!-- Section Header -->
             <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-eyecare-border dark:border-darkcare-border">
@@ -432,28 +438,7 @@
               <strong>자율·자치 / 동아리 / 진로</strong> 자동 분리 및 개별 글자수 계산<br />
               <span class="font-semibold text-teal-700 dark:text-teal-400">각 500자(1,500B) + 진로 '희망분야' 확인</span>
             </p>
-        <!-- 2) 창의적 체험활동 -->
-        <section class="min-w-0 rounded-2xl border border-teal-300 bg-eyecare-card dark:bg-darkcare-card p-4">
-          <h2 class="mb-3 text-sm font-extrabold">항목 2 · 창의적 체험활동</h2>
-          <div class="grid grid-cols-1 gap-3">
-            <section class="min-w-0 rounded-xl border border-dashed border-teal-300 p-3" ondragover="handleCardDragOver(event)" ondragleave="handleCardDragLeave(event)" ondrop="handleCardDrop(event, 'chang_club')">
-              <h3 class="font-bold text-sm">1) 동아리 담당 교사용</h3>
-              <p class="my-2 text-xs text-slate-500">학생별 동아리 특기사항 · 1,500B</p>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" class="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white" onclick="triggerFileInputClick('chang_club')">엑셀 업로드</button>
-                <button type="button" class="rounded-lg border px-3 py-2 text-xs" onclick="startDirectTextEntry('chang_club')">직접 입력</button>
-              </div>
-            </section>
-            <section class="min-w-0 rounded-xl border border-dashed border-teal-300 p-3" ondragover="handleCardDragOver(event)" ondragleave="handleCardDragLeave(event)" ondrop="handleCardDrop(event, 'chang_all')">
-              <h3 class="font-bold text-sm">2) 담임용</h3>
-              <p class="my-2 text-xs text-slate-500">자율·자치 / 동아리 / 진로 영역별 점검</p>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" class="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white" onclick="triggerFileInputClick('chang_all')">엑셀 업로드</button>
-                <button type="button" class="rounded-lg border px-3 py-2 text-xs" onclick="startDirectTextEntry('chang_all')">직접 입력</button>
-              </div>
-            </section>
           </div>
-        </section>
 
           <div class="space-y-1.5 pt-2 border-t border-eyecare-border dark:border-darkcare-border">
             <button type="button"
@@ -477,7 +462,6 @@
              ondrop="handleCardDrop(event, 'behav')"
              onclick="triggerFileInputClick('behav')"
              class="lg:col-span-3 group cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-600 dark:hover:border-indigo-500 bg-eyecare-card dark:bg-darkcare-card p-5 flex flex-col justify-between text-center transition-all duration-200 shadow-xs hover:shadow-md">
-             class="group cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-600 dark:hover:border-indigo-500 bg-eyecare-card dark:bg-darkcare-card p-5 flex flex-col justify-between text-center transition-all duration-200 shadow-xs hover:shadow-md">
           <div>
             <div class="flex items-center justify-between mb-4">
               <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
@@ -519,6 +503,26 @@
 
       </div>
 
+      <div class="upload-panels"><section class="record-panel"><h2>항목 1 · 교과 세특</h2><div class="record-choice" ondragover="handleCardDragOver(event)" ondragleave="handleCardDragLeave(event)" ondrop="handleCardDrop(event, 'setuk_teacher')">
+<h3>교과 교사용</h3><p>담당 과목 세특 점검</p>
+<button type="button" onclick="triggerFileInputClick('setuk_teacher')">엑셀 업로드</button>
+<button type="button" onclick="startDirectTextEntry('setuk_teacher')">직접 입력</button></div>
+<div class="record-choice" ondragover="handleCardDragOver(event)" ondragleave="handleCardDragLeave(event)" ondrop="handleCardDrop(event, 'setuk_homeroom')">
+<h3>담임용</h3><p>학생별 전 과목 세특 점검</p>
+<button type="button" onclick="triggerFileInputClick('setuk_homeroom')">엑셀 업로드</button>
+<button type="button" onclick="startDirectTextEntry('setuk_homeroom')">직접 입력</button></div></section>
+<section class="record-panel"><h2>항목 2 · 창의적 체험활동</h2><div class="record-choice" ondragover="handleCardDragOver(event)" ondragleave="handleCardDragLeave(event)" ondrop="handleCardDrop(event, 'chang_club')">
+<h3>동아리 담당 교사용</h3><p>학생별 동아리 특기사항 점검</p>
+<button type="button" onclick="triggerFileInputClick('chang_club')">엑셀 업로드</button>
+<button type="button" onclick="startDirectTextEntry('chang_club')">직접 입력</button></div>
+<div class="record-choice" ondragover="handleCardDragOver(event)" ondragleave="handleCardDragLeave(event)" ondrop="handleCardDrop(event, 'chang_all')">
+<h3>담임용</h3><p>자율·자치, 동아리, 진로 영역별 점검</p>
+<button type="button" onclick="triggerFileInputClick('chang_all')">엑셀 업로드</button>
+<button type="button" onclick="startDirectTextEntry('chang_all')">직접 입력</button></div></section>
+<section class="record-panel"><h2>항목 3 · 행동특성 및 종합의견</h2><div class="record-choice" ondragover="handleCardDragOver(event)" ondragleave="handleCardDragLeave(event)" ondrop="handleCardDrop(event, 'behav')">
+<h3>담임용</h3><p>학년별 종합의견 점검 · 900B</p>
+<button type="button" onclick="triggerFileInputClick('behav')">엑셀 업로드</button>
+<button type="button" onclick="startDirectTextEntry('behav')">직접 입력</button></div></section></div>
       <p class="text-center text-xs text-slate-500 dark:text-slate-400">
         지원 형식: <span class="font-semibold text-emerald-700 dark:text-emerald-400">.xls, .xlsx, .csv</span> (각 항목 칸에 파일을 직접 끌어다 놓아도 즉시 검증됩니다)
       </p>
