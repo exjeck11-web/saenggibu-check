@@ -399,56 +399,11 @@
         </div>
 
         <!-- 2) 창의적체험활동 파일 업로드 / 점검 -->
-        <div class="lg:col-span-3 grid gap-3">
-        <div ondragover="handleCardDragOver(event)"
-             ondragleave="handleCardDragLeave(event)"
-             ondrop="handleCardDrop(event, 'chang_club')"
-             onclick="triggerFileInputClick('chang_club')"
-             class=" group cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-teal-600 dark:hover:border-teal-500 bg-eyecare-card dark:bg-darkcare-card p-5 flex flex-col justify-between text-center transition-all duration-200 shadow-xs hover:shadow-md">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
-                항목 2 · 창의적 체험활동
-              </span>
-              <span class="text-[11px] font-mono font-bold text-teal-700 dark:text-teal-400">
-                영역별 500자
-              </span>
-            </div>
-
-            <div class="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
-              <i data-lucide="compass" class="w-6 h-6 text-teal-700 dark:text-teal-400"></i>
-            </div>
-
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mb-1">
-              1) 동아리 담당 교사용
-            </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
-              학생별 동아리 특기사항과 바이트 점검
-            </p>
-          </div>
-
-          <div class="space-y-1.5 pt-2 border-t border-eyecare-border dark:border-darkcare-border">
-            <button type="button"
-                    onclick="event.stopPropagation(); triggerFileInputClick('chang_club');"
-                    class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              <span>동아리 특기사항 엑셀 업로드</span>
-            </button>
-            <button type="button"
-                    onclick="event.stopPropagation(); startDirectTextEntry('chang_club');"
-                    class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-eyecare-surface dark:bg-darkcare-surface hover:bg-eyecare-muted dark:hover:bg-darkcare-muted border border-eyecare-border dark:border-darkcare-border text-slate-700 dark:text-slate-200 text-xs font-semibold transition cursor-pointer">
-              <i data-lucide="edit-3" class="w-3.5 h-3.5 text-slate-500"></i>
-              <span>직접 텍스트 붙여넣기</span>
-            </button>
-          </div>
-        </div>
-
         <div ondragover="handleCardDragOver(event)"
              ondragleave="handleCardDragLeave(event)"
              ondrop="handleCardDrop(event, 'chang_all')"
              onclick="triggerFileInputClick('chang_all')"
              class="lg:col-span-3 group cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-teal-600 dark:hover:border-teal-500 bg-eyecare-card dark:bg-darkcare-card p-5 flex flex-col justify-between text-center transition-all duration-200 shadow-xs hover:shadow-md">
-             class=" group cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-teal-600 dark:hover:border-teal-500 bg-eyecare-card dark:bg-darkcare-card p-5 flex flex-col justify-between text-center transition-all duration-200 shadow-xs hover:shadow-md">
           <div>
             <div class="flex items-center justify-between mb-4">
               <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
@@ -465,13 +420,33 @@
 
             <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mb-1">
               창의적체험활동 파일 업로드 / 점검
-              2) 담임용
             </h2>
             <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
               <strong>자율·자치 / 동아리 / 진로</strong> 자동 분리 및 개별 글자수 계산<br />
               <span class="font-semibold text-teal-700 dark:text-teal-400">각 500자(1,500B) + 진로 '희망분야' 확인</span>
             </p>
+        <!-- 2) 창의적 체험활동 -->
+        <section class="lg:col-span-3 min-w-0 rounded-2xl border border-teal-300 bg-eyecare-card dark:bg-darkcare-card p-4">
+          <h2 class="mb-3 text-sm font-extrabold">항목 2 · 창의적 체험활동</h2>
+          <div class="grid grid-cols-1 gap-3">
+            <section class="min-w-0 rounded-xl border border-dashed border-teal-300 p-3" ondragover="handleCardDragOver(event)" ondragleave="handleCardDragLeave(event)" ondrop="handleCardDrop(event, 'chang_club')">
+              <h3 class="font-bold text-sm">1) 동아리 담당 교사용</h3>
+              <p class="my-2 text-xs text-slate-500">학생별 동아리 특기사항 · 1,500B</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white" onclick="triggerFileInputClick('chang_club')">엑셀 업로드</button>
+                <button type="button" class="rounded-lg border px-3 py-2 text-xs" onclick="startDirectTextEntry('chang_club')">직접 입력</button>
+              </div>
+            </section>
+            <section class="min-w-0 rounded-xl border border-dashed border-teal-300 p-3" ondragover="handleCardDragOver(event)" ondragleave="handleCardDragLeave(event)" ondrop="handleCardDrop(event, 'chang_all')">
+              <h3 class="font-bold text-sm">2) 담임용</h3>
+              <p class="my-2 text-xs text-slate-500">자율·자치 / 동아리 / 진로 영역별 점검</p>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="rounded-lg bg-teal-700 px-3 py-2 text-xs font-bold text-white" onclick="triggerFileInputClick('chang_all')">엑셀 업로드</button>
+                <button type="button" class="rounded-lg border px-3 py-2 text-xs" onclick="startDirectTextEntry('chang_all')">직접 입력</button>
+              </div>
+            </section>
           </div>
+        </section>
 
           <div class="space-y-1.5 pt-2 border-t border-eyecare-border dark:border-darkcare-border">
             <button type="button"
@@ -489,7 +464,6 @@
           </div>
         </div>
 
-        </div>
         <!-- 3) 행동특성및종합의견 파일 업로드 / 점검 -->
         <div ondragover="handleCardDragOver(event)"
              ondragleave="handleCardDragLeave(event)"
