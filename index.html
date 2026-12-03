@@ -18,7 +18,7 @@
     if (window['pdfjsLib']) {
       window['pdfjsLib'].GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
-    tailwind.config = {
+    if (window.tailwind) window.tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
@@ -158,6 +158,8 @@
     }
     #uploadView {align-items:flex-start}
     #uploadView > div {width:100%;max-width:72rem;margin:auto;min-width:0}
+    :where(.hidden) {display:none}
+    #uploadView, #uploadView * {box-sizing:border-box}
     .upload-panels {display:grid;width:100%;gap:16px;grid-template-columns:1fr}
     .record-panel {min-width:0;border:1px solid #94bdb0;border-radius:16px;padding:18px;background:var(--panel-bg,#fff);word-break:keep-all}
     .dark .record-panel {--panel-bg:#172521}
@@ -291,216 +293,6 @@
             • <strong>교과 교사용 (담당 과목 세특):</strong> '교과담임-성적처리-과목별세부능력및특기사항'에서 자료 조회 및 엑셀 파일 다운로드
           </p>
         </div>
-      </div>
-
-      <!-- Category Upload & Inspection Cards (교과 세특 세분화: 1) 교과 교사용 / 2) 담임 교사용 + 창체 + 행특) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-
-        <!-- 1) 교과 세특 파일 업로드 / 점검 (교과 교사용 & 담임 교사용 세분화) -->
-        <div class="lg:col-span-6 rounded-2xl border-2 border-emerald-200 dark:border-emerald-900/70 bg-eyecare-card dark:bg-darkcare-card p-5 flex flex-col justify-between shadow-xs">
-          <div>
-            <!-- Section Header -->
-            <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-eyecare-border dark:border-darkcare-border">
-              <div class="flex items-center gap-2">
-                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                  항목 1 · 교과학습발달상황
-                </span>
-                <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">
-                  교과 세특 파일 업로드 / 점검
-                </h2>
-              </div>
-              <span class="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                과목별 500자 / 1,500B
-              </span>
-            </div>
-
-            <!-- Subdivided 2-Column Grid: 1) 교과 교사용 vs 2) 담임 교사용 -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-
-              <!-- 1-1) 교과 교사용 -->
-              <div ondragover="handleCardDragOver(event)"
-                   ondragleave="handleCardDragLeave(event)"
-                   ondrop="handleCardDrop(event, 'setuk_teacher')"
-                   onclick="triggerFileInputClick('setuk_teacher')"
-                   class="group cursor-pointer rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-600 dark:hover:border-emerald-500 bg-eyecare-surface/60 dark:bg-darkcare-surface/60 p-4 flex flex-col justify-between text-center transition-all duration-200 hover:shadow-sm">
-                <div>
-                  <div class="flex items-center justify-between mb-2.5">
-                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-600 text-white">
-                      1) 교과 교사용
-                    </span>
-                    <span class="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                      담당 과목 검토
-                    </span>
-                  </div>
-
-                  <div class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 flex items-center justify-center mx-auto mb-2.5 group-hover:scale-105 transition-transform">
-                    <i data-lucide="book-open" class="w-6 h-6 text-emerald-700 dark:text-emerald-400"></i>
-                  </div>
-
-                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mb-1">
-                    교과 교사용 세특 점검
-                  </h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                    교과 교사가 <strong>자신이 NEIS에 입력한 자료</strong>를 검토하는 파트<br />
-                    <span class="font-semibold text-emerald-700 dark:text-emerald-400">과목당 최대 500자 (1,500 Byte)</span>
-                  </p>
-                </div>
-
-                <div class="space-y-1.5 pt-2 border-t border-eyecare-border dark:border-darkcare-border">
-                  <button type="button"
-                          onclick="event.stopPropagation(); triggerFileInputClick('setuk_teacher');"
-                          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
-                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                    <span>교과 교사용 엑셀 업로드</span>
-                  </button>
-                  <button type="button"
-                          onclick="event.stopPropagation(); startDirectTextEntry('setuk_teacher');"
-                          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-eyecare-card dark:bg-darkcare-card hover:bg-eyecare-muted dark:hover:bg-darkcare-muted border border-eyecare-border dark:border-darkcare-border text-slate-700 dark:text-slate-200 text-xs font-semibold transition cursor-pointer">
-                    <i data-lucide="edit-3" class="w-3.5 h-3.5 text-slate-500"></i>
-                    <span>직접 텍스트 붙여넣기</span>
-                  </button>
-                </div>
-              </div>
-
-              <!-- 1-2) 담임 교사용 -->
-              <div ondragover="handleCardDragOver(event)"
-                   ondragleave="handleCardDragLeave(event)"
-                   ondrop="handleCardDrop(event, 'setuk_homeroom')"
-                   onclick="triggerFileInputClick('setuk_homeroom')"
-                   class="group cursor-pointer rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-cyan-600 dark:hover:border-cyan-500 bg-eyecare-surface/60 dark:bg-darkcare-surface/60 p-4 flex flex-col justify-between text-center transition-all duration-200 hover:shadow-sm">
-                <div>
-                  <div class="flex items-center justify-between mb-2.5">
-                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-cyan-700 text-white">
-                      2) 담임 교사용
-                    </span>
-                    <span class="text-[10px] font-mono font-bold text-cyan-700 dark:text-cyan-400">
-                      학급 전체 통합 점검
-                    </span>
-                  </div>
-
-                  <div class="w-12 h-12 rounded-2xl bg-cyan-50 dark:bg-cyan-950/70 border border-cyan-200 dark:border-cyan-800 flex items-center justify-center mx-auto mb-2.5 group-hover:scale-105 transition-transform">
-                    <i data-lucide="layers" class="w-6 h-6 text-cyan-700 dark:text-cyan-400"></i>
-                  </div>
-
-                  <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mb-1">
-                    담임 교사용 세특 점검
-                  </h3>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-                    교과 교사들이 NEIS에 입력한 교과 세특을 <strong>담임 교사가 한번에 점검</strong>하는 파트<br />
-                    <span class="font-semibold text-cyan-700 dark:text-cyan-400">학생별 전 과목 자동 분리 · 각 500자</span>
-                  </p>
-                </div>
-
-                <div class="space-y-1.5 pt-2 border-t border-eyecare-border dark:border-darkcare-border">
-                  <button type="button"
-                          onclick="event.stopPropagation(); triggerFileInputClick('setuk_homeroom');"
-                          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
-                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                    <span>담임 교사용 엑셀 업로드</span>
-                  </button>
-                  <button type="button"
-                          onclick="event.stopPropagation(); startDirectTextEntry('setuk_homeroom');"
-                          class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-eyecare-card dark:bg-darkcare-card hover:bg-eyecare-muted dark:hover:bg-darkcare-muted border border-eyecare-border dark:border-darkcare-border text-slate-700 dark:text-slate-200 text-xs font-semibold transition cursor-pointer">
-                    <i data-lucide="edit-3" class="w-3.5 h-3.5 text-slate-500"></i>
-                    <span>직접 텍스트 붙여넣기</span>
-                  </button>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
-
-        <!-- 2) 창의적체험활동 파일 업로드 / 점검 -->
-        <div ondragover="handleCardDragOver(event)"
-             ondragleave="handleCardDragLeave(event)"
-             ondrop="handleCardDrop(event, 'chang_all')"
-             onclick="triggerFileInputClick('chang_all')"
-             class="lg:col-span-3 group cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-teal-600 dark:hover:border-teal-500 bg-eyecare-card dark:bg-darkcare-card p-5 flex flex-col justify-between text-center transition-all duration-200 shadow-xs hover:shadow-md">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
-                항목 2 · 창의적 체험활동
-              </span>
-              <span class="text-[11px] font-mono font-bold text-teal-700 dark:text-teal-400">
-                영역별 500자
-              </span>
-            </div>
-
-            <div class="w-12 h-12 rounded-2xl bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
-              <i data-lucide="compass" class="w-6 h-6 text-teal-700 dark:text-teal-400"></i>
-            </div>
-
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mb-1">
-              창의적체험활동 파일 업로드 / 점검
-            </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-3">
-              <strong>자율·자치 / 동아리 / 진로</strong> 자동 분리 및 개별 글자수 계산<br />
-              <span class="font-semibold text-teal-700 dark:text-teal-400">각 500자(1,500B) + 진로 '희망분야' 확인</span>
-            </p>
-          </div>
-
-          <div class="space-y-1.5 pt-2 border-t border-eyecare-border dark:border-darkcare-border">
-            <button type="button"
-                    onclick="event.stopPropagation(); triggerFileInputClick('chang_all');"
-                    class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              <span>창의적체험활동 엑셀 업로드</span>
-            </button>
-            <button type="button"
-                    onclick="event.stopPropagation(); startDirectTextEntry('chang_all');"
-                    class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-eyecare-surface dark:bg-darkcare-surface hover:bg-eyecare-muted dark:hover:bg-darkcare-muted border border-eyecare-border dark:border-darkcare-border text-slate-700 dark:text-slate-200 text-xs font-semibold transition cursor-pointer">
-              <i data-lucide="edit-3" class="w-3.5 h-3.5 text-slate-500"></i>
-              <span>직접 텍스트 붙여넣기</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 3) 행동특성및종합의견 파일 업로드 / 점검 -->
-        <div ondragover="handleCardDragOver(event)"
-             ondragleave="handleCardDragLeave(event)"
-             ondrop="handleCardDrop(event, 'behav')"
-             onclick="triggerFileInputClick('behav')"
-             class="lg:col-span-3 group cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-indigo-600 dark:hover:border-indigo-500 bg-eyecare-card dark:bg-darkcare-card p-5 flex flex-col justify-between text-center transition-all duration-200 shadow-xs hover:shadow-md">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                항목 3 · 행특 및 종합의견
-              </span>
-              <span class="text-[11px] font-mono font-bold text-indigo-700 dark:text-indigo-400">
-                300자 / 900B
-              </span>
-            </div>
-
-            <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
-              <i data-lucide="user-check" class="w-6 h-6 text-indigo-700 dark:text-indigo-400"></i>
-            </div>
-
-            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white mb-1">
-              행동특성및종합의견 업로드 / 점검
-            </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
-              행동특성 및 종합의견<br />
-              <span class="font-semibold text-indigo-700 dark:text-indigo-400">학년당 최대 300자 (900 Byte)</span>
-            </p>
-          </div>
-
-          <div class="space-y-1.5 pt-2 border-t border-eyecare-border dark:border-darkcare-border">
-            <button type="button"
-                    onclick="event.stopPropagation(); triggerFileInputClick('behav');"
-                    class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-xs transition cursor-pointer">
-              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-              <span>행특 및 종합의견 엑셀 업로드</span>
-            </button>
-            <button type="button"
-                    onclick="event.stopPropagation(); startDirectTextEntry('behav');"
-                    class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-eyecare-surface dark:bg-darkcare-surface hover:bg-eyecare-muted dark:hover:bg-darkcare-muted border border-eyecare-border dark:border-darkcare-border text-slate-700 dark:text-slate-200 text-xs font-semibold transition cursor-pointer">
-              <i data-lucide="edit-3" class="w-3.5 h-3.5 text-slate-500"></i>
-              <span>직접 텍스트 붙여넣기</span>
-            </button>
-          </div>
-        </div>
-
       </div>
 
       <div class="upload-panels"><section class="record-panel"><h2>항목 1 · 교과 세특</h2><div class="record-choice" ondragover="handleCardDragOver(event)" ondragleave="handleCardDragLeave(event)" ondrop="handleCardDrop(event, 'setuk_teacher')">
@@ -2013,7 +1805,6 @@
         applyCategoryKeySelection(categoryKey);
       }
       const isChang = isChangcheCategoryKey(appState.categoryKey);
-      const initialTemplate = isChang
       const initialTemplate = appState.categoryKey === 'chang_club' ? '동아리활동: ' : isChang
         ? '자율·자치활동: \n\n동아리활동: \n\n진로활동: '
         : '';
@@ -2028,7 +1819,6 @@
           text: initialTemplate,
           originalText: initialTemplate,
           careerHope: '',
-          hasCareerHopeSection: isChang,
           hasCareerHopeSection: isChang && appState.categoryKey !== 'chang_club',
           ignoredKeys: [],
           manuallyReviewed: false
@@ -2048,7 +1838,6 @@
     function addNewEmptyStudent() {
       const nextNum = appState.students.length + 1;
       const isChang = isChangcheCategoryKey(appState.categoryKey);
-      const initialTemplate = isChang
       const initialTemplate = appState.categoryKey === 'chang_club' ? '동아리활동: ' : isChang
         ? '자율·자치활동: \n\n동아리활동: \n\n진로활동: '
         : '';
@@ -2060,7 +1849,6 @@
         text: initialTemplate,
         originalText: initialTemplate,
         careerHope: '',
-        hasCareerHopeSection: isChang,
         hasCareerHopeSection: isChang && appState.categoryKey !== 'chang_club',
         ignoredKeys: [],
         manuallyReviewed: false
@@ -2120,7 +1908,7 @@
 
           for (const sheetName of workbook.SheetNames) {
             const sheet = workbook.Sheets[sheetName];
-            if (appState.categoryKey === 'chang_club') {
+            if (sheet['!ref'] === 'A1' || !sheet['!ref'] || appState.categoryKey === 'chang_club') {
               // Some NEIS exports declare A1 even though the worksheet contains many rows.
               const bounds = { s: { r: 0, c: 0 }, e: { r: 0, c: 0 } };
               for (const address of Object.keys(sheet)) {
@@ -2137,7 +1925,6 @@
             }
           }
 
-          const parsedStudents = extractStudentsFromNeisRows(allRows);
           const parsedStudents = appState.categoryKey === 'chang_club' ? parseClubTeacherRows(allRows) : extractStudentsFromNeisRows(allRows);
 
           if (parsedStudents.length === 0) {
@@ -3147,7 +2934,7 @@
 
       renderStudentList();
       renderActiveStudentEditor();
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     function renderStudentList() {
@@ -3271,7 +3058,7 @@
       appState.selectedSubjectIdx = subjIdx;
       hideInlinePopover();
       renderActiveStudentEditor();
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     function renderSubjectTabsBar(student) {
@@ -4204,7 +3991,7 @@
       updateByteGaugeUI(student);
       renderInspectionCards(student);
       renderStudentList();
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     function changeFontSize(delta) {
@@ -4291,7 +4078,7 @@
     function openReportModal() {
       generateReportContent();
       document.getElementById('reportModal').classList.remove('hidden');
-      lucide.createIcons();
+      window.lucide?.createIcons();
     }
 
     function closeReportModal() {
@@ -4511,7 +4298,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+      window.lucide?.createIcons();
     });
   </script>
 </body>
